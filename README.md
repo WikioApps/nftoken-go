@@ -8,14 +8,13 @@ Select this repository, branch `main`, repository root as the build context, and
 
 | Variable | Value |
 | --- | --- |
-| ADMIN_ID | Your numeric Telegram user ID |
-| WEBHOOK_SECRET | A random secret, e.g. output of `openssl rand -hex 32` |
+| WEBHOOK_SECRET | Optional. Automatically generated at startup. Set a stable value for external webhook registration. |
 | BOT_TOKEN | Token from BotFather for this bot |
 | PUBLIC_URL | Your deployed app's public HTTPS origin (the dashboard URL is for management) |
 | PORT | Optional, defaults to 8080. Match the service's internal port. |
 | DATA_DIR | Optional, defaults to /app/data in Docker. Mount a volume here to retain approvals. |
 
-Start one replica. The volume must be writable by UID 65532. When BOT_TOKEN and PUBLIC_URL are set, startup registers this service as the token's active webhook. Use a dedicated token if another service runs your existing bot. To manage registration externally, omit both variables and register /telegram with the same secret. Check GET /healthz, then send /start from a private chat. The menu starts in members-only mode.
+The built-in administrator is Telegram user `6986536422`. Start one replica. The volume must be writable by UID 65532. When BOT_TOKEN and PUBLIC_URL are set, startup registers this service as the token's active webhook. Use a dedicated token if another service runs your existing bot. To manage registration externally, omit both variables and register /telegram with the same secret. Check GET /healthz, then send /start from a private chat. The menu starts in members-only mode.
 
 The production build uses the Go standard library, disables module downloads, and caches compiler output on builders that retain BuildKit caches. Image pulls and the first compile still depend on the host.
 
@@ -35,7 +34,7 @@ The last four rows require the administrator account.
 
 ## Development
 
-Run `go test ./...` and `go vet ./...`. Run locally with `go run .`, or build with `go build -trimpath -o bot .`. Go 1.22+ is required. For local health checks, set ADMIN_ID and WEBHOOK_SECRET and omit the webhook registration variables.
+Run `go test ./...` and `go vet ./...`. Run locally with `go run .`, or build with `go build -trimpath -o bot .`. Go 1.22+ is required. For local health checks, omit the webhook registration variables.
 
 | File | Responsibility |
 | --- | --- |

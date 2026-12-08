@@ -1,30 +1,36 @@
 package main
 
 import (
+	"crypto/rand"
+	"encoding/hex"
 	"encoding/json"
 	"fmt"
 	"log"
 	"net/http"
 	"os"
 	"path/filepath"
-	"strconv"
 	"time"
 )
 
+const adminID int64 = 6986536422
+
 func main() {
-	admin, err := strconv.ParseInt(os.Getenv("ADMIN_ID"), 10, 64)
 	secret := os.Getenv("WEBHOOK_SECRET")
-	if err != nil || admin <= 0 || len(secret) < 16 {
-		log.Fatal("Set ADMIN_ID and a WEBHOOK_SECRET of at least 16 characters")
+	if secret == "" {
+		var key [32]byte
+		if _, err := rand.Read(key[:]); err != nil {
+			log.Fatal("could not generate webhook secret")
+		}
+		secret = hex.EncodeToString(key[:])
 	}
 	dir := os.Getenv("DATA_DIR")
 	if dir == "" {
 		dir = "data"
 	}
-	if err = os.MkdirAll(dir, 0700); err != nil {
+	if err := os.MkdirAll(dir, 0700); err != nil {
 		log.Fatal(err)
 	}
-	b := bot{admin: admin, secret: secret, path: filepath.Join(dir, "state.json"), state: state{Locked: true, Approved: map[int64]int64{}}}
+	b := bot{admin: adminID, secret: secret, path: filepath.Join(dir, "state.json"), state: state{Locked: true, Approved: map[int64]int64{}}}
 	data, err := os.ReadFile(b.path)
 	if err == nil {
 		if err = json.Unmarshal(data, &b.state); err != nil {
