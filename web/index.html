@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Cookie file checker</title>
+  <link rel="stylesheet" href="./checker.css">
+  <script type="module" src="./checker.mjs"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Check a cookie file</h1>
+      <p>Check the layout of one Netscape-format <code>.txt</code> export. The file stays on this device.</p>
+    </header>
+    <section id="drop-area" aria-label="File selection">
+      <label class="choose">
+        Choose a .txt file
+        <input type="file" id="file" accept=".txt" aria-label="Choose a .txt file">
+      </label>
+      <span>or drop one file here</span>
+    </section>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      <section id="result" hidden>
+        <h2 id="summary"></h2>
+        <p id="detail"></p>
+        <ul id="issues" hidden></ul>
+      </section>
+    </div>
+    <noscript><p>Enable JavaScript to check the file on this device.</p></noscript>
+  </main>
+</body>
+</html>

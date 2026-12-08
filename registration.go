@@ -6,21 +6,28 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
-	"os"
 	"strings"
 	"time"
 )
 
-// Presence of both variables opts this bot into automatic webhook registration.
-func configureWebhook(secret string) error {
-	token := os.Getenv("BOT_TOKEN")
-	origin := strings.TrimRight(os.Getenv("PUBLIC_URL"), "/")
-	if token == "" && origin == "" {
-		return nil
+func publicOrigin(raw string) (string, error) {
+	if raw == "" {
+		return "", nil
 	}
+	origin := strings.TrimRight(raw, "/")
 	u, err := url.Parse(origin)
-	if token == "" || err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.Fragment != "" {
-		return errors.New("set BOT_TOKEN and PUBLIC_URL to register this webhook; PUBLIC_URL must be an HTTPS origin")
+	if err != nil || u.Scheme != "https" || u.Hostname() == "" || u.User != nil || u.Path != "" || u.RawQuery != "" || u.ForceQuery || u.Fragment != "" {
+		return "", errors.New("PUBLIC_URL must be the public HTTPS origin of this service")
+	}
+	return u.Scheme + "://" + u.Host, nil
+}
+
+func configureWebhook(token, origin, secret string) error {
+	if token == "" {
+		return nil // External registration can still use PUBLIC_URL for checker links.
+	}
+	if origin == "" {
+		return errors.New("set PUBLIC_URL to register the bot webhook")
 	}
 	client := &http.Client{Timeout: 10 * time.Second}
 	form := url.Values{"url": {origin + "/telegram"}, "secret_token": {secret}, "allowed_updates": {`["message"]`}}

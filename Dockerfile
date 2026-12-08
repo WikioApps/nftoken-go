@@ -3,6 +3,7 @@ WORKDIR /src
 ENV CGO_ENABLED=0 GOTOOLCHAIN=local GOPROXY=off
 COPY go.mod ./
 COPY *.go ./
+COPY web/ ./web/
 RUN --mount=type=cache,target=/root/.cache/go-build go build -trimpath -ldflags="-s -w" -o /out/bot .
 
 FROM alpine:3.23

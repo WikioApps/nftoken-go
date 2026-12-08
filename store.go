@@ -12,11 +12,12 @@ type state struct {
 }
 
 type bot struct {
-	mu     sync.Mutex
-	state  state
-	path   string
-	admin  int64
-	secret string
+	mu        sync.Mutex
+	state     state
+	path      string
+	admin     int64
+	secret    string
+	publicURL string
 }
 
 func (b *bot) save(s state) error {

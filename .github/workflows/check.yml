@@ -13,4 +13,13 @@ jobs:
           cache: false
       - run: go vet ./...
       - run: go test -race ./...
+      - run: node --test tests/*.test.mjs
       - run: docker build -t tv-guide .
+      - name: Check the mobile file picker offline
+        run: |
+          docker run -d --name tv-guide-check -p 127.0.0.1:18080:8080 tv-guide
+          chromedriver --port=9515 > "$RUNNER_TEMP/chromedriver.log" 2>&1 &
+          trap 'docker rm -f tv-guide-check >/dev/null' EXIT
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:18080/healthz
+          curl -fsS --retry 10 --retry-connrefused --retry-delay 1 http://127.0.0.1:9515/status >/dev/null
+          node --test tests/browser.smoke.mjs
